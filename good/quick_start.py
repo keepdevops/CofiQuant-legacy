@@ -5,6 +5,7 @@ Demonstrates how to use the 303 files under 200 lines
 """
 
 import os
+import secrets
 import sys
 from pathlib import Path
 
@@ -82,7 +83,7 @@ rbac = RBACManager()
 user_manager = UserManager()
 
 # Create user with role
-user = user_manager.create_user("trader1", "***REMOVED***", "trader")
+user = user_manager.create_user("trader1", os.environ.get("DEMO_USER_PASSWORD") or ("Demo-" + secrets.token_urlsafe(12) + "!"), "trader")
 rbac.assign_role(user.id, "trader")
 '''
         },

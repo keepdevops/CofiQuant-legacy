@@ -8,7 +8,7 @@
       "port": 5432,
       "database": "tradepulse",
       "username": "tradepulse_user",
-      "password": "your_password_here"
+      "password": ""
     }
   },
   "redline": {
@@ -26,8 +26,8 @@
     "type": "alpaca",
     "live_feed_api": "https://api.schwab.com",
     "demo_mode": true,
-    "api_key": "your_api_key_here",
-    "secret_key": "your_secret_key_here",
+    "api_key": "",
+    "secret_key": "",
     "base_url": "https://paper-api.alpaca.markets"
   },
   "models": {

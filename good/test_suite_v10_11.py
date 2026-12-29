@@ -5,6 +5,15 @@ Based on TradePulse_SSD_V.10.11.rtf specification
 Tests all major features and modules
 """
 
+
+def _test_pwd():
+    """Ephemeral test password; override with TEST_USER_PASSWORD."""
+    import os, secrets
+    return os.environ.get("TEST_USER_PASSWORD") or ("Test-" + secrets.token_urlsafe(12) + "!")
+
+
+import secrets
+
 import unittest
 import sys
 import os
@@ -28,6 +37,7 @@ class TestTradePulseV10_11(unittest.TestCase):
     
     def setUp(self):
         """Set up test environment"""
+        self._***REMOVED*** = _test_pwd()
         self.test_data_dir = Path("test_data")
         self.test_data_dir.mkdir(exist_ok=True)
         
@@ -78,7 +88,7 @@ class TestAuthenticationSystem(TestTradePulseV10_11):
             user_manager = UserManager()
             
             # Test user creation
-            user = user_manager.create_user("test_user", "***REMOVED***", "trader")
+            user = user_manager.create_user("test_user", _test_pwd(), "trader")
             self.assertIsNotNone(user)
             
             # Test role assignment
@@ -104,7 +114,7 @@ class TestAuthenticationSystem(TestTradePulseV10_11):
             security = SecurityUtils()
             
             # Test password hashing
-            password = "***REMOVED***"
+            password = _test_pwd()
             hashed = security.hash_password(password)
             self.assertNotEqual(password, hashed)
             

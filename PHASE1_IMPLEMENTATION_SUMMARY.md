@@ -194,7 +194,7 @@ auth/
 - `PHASE1_IMPLEMENTATION_SUMMARY.md` - This document
 
 ### **Key Features**
-- **Default Admin User** - `admin/***REMOVED***`
+- **Default Admin User** - `admin` (password from `ADMIN_PASSWORD` env var)
 - **Automatic Database Setup** - Tables created on first run
 - **Comprehensive Logging** - All operations logged
 - **Error Handling** - Graceful failure handling

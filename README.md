@@ -46,9 +46,24 @@ pip install -r requirements.txt
 ```
 
 4. Configure the application:
+
 ```bash
-# Edit config.json with your settings
+cp .env.example .env
+# Edit .env with real secrets (never commit .env)
+# Optionally edit config.json for non-secret settings
 ```
+
+Required environment variables (see `.env.example`):
+
+| Variable | Purpose |
+|----------|---------|
+| `POSTGRES_PASSWORD` | PostgreSQL password for Docker Compose |
+| `GF_SECURITY_ADMIN_PASSWORD` | Grafana admin password (modular / v10.9 stacks) |
+| `JWT_SECRET` | Signing key for JWT auth tokens |
+| `ENCRYPTION_KEY` | Fernet key for encrypting sensitive fields |
+| `ADMIN_PASSWORD` | Password for bootstrap admin user (optional; skips creation if unset) |
+| `ADMIN_USERNAME` / `ADMIN_EMAIL` | Bootstrap admin identity (defaults: `admin` / `admin@example.com`) |
+| `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` | Broker API credentials when not using demo mode |
 
 5. Run the application:
 ```bash

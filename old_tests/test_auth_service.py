@@ -4,8 +4,18 @@ TradePulse Authentication - AuthService Test Module
 Tests AuthService integration
 """
 
+import os
+import secrets
+
+def _test_pwd():
+    """Ephemeral test password; override with TEST_USER_PASSWORD."""
+    import os, secrets
+    return os.environ.get("TEST_USER_PASSWORD") or ("Test-" + secrets.token_urlsafe(12) + "!")
+
+
 def run_tests():
     """Test AuthService integration"""
+    _***REMOVED*** = _test_pwd()
     print("🔐 Testing AuthService...")
     
     try:
@@ -19,7 +29,7 @@ def run_tests():
         success, message = auth_service.register_user(
             username="testuser2",
             email="test2@example.com",
-            password="***REMOVED***",
+            password=_***REMOVED***,
             profile_data={"first_name": "Test2", "last_name": "User2"}
         )
         print(f"  ✅ User registration: {success} - {message}")
@@ -28,7 +38,7 @@ def run_tests():
             # Test user authentication
             auth_success, auth_message, user_info = auth_service.authenticate_user(
                 username="testuser2",
-                password="***REMOVED***",
+                password=_***REMOVED***,
                 ip_address="127.0.0.1",
                 user_agent="Test Browser"
             )

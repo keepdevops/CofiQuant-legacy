@@ -17,8 +17,17 @@ logger = logging.getLogger(__name__)
 class SecurityExtended:
     """Extended security utilities for JWT, API keys, and advanced features"""
     
-    # JWT configuration
-    JWT_SECRET = os.getenv('JWT_SECRET', '***REMOVED***')
+    # JWT configuration (secret loaded via _get_jwt_secret)
+    @staticmethod
+    def _get_jwt_secret() -> str:
+        secret = os.getenv('JWT_SECRET')
+        if not secret:
+            raise ValueError(
+                "JWT_SECRET environment variable is required; "
+                "refusing to use a hardcoded default"
+            )
+        return secret
+
     JWT_ALGORITHM = 'HS256'
     JWT_EXPIRY_HOURS = 24
     
@@ -40,7 +49,7 @@ class SecurityExtended:
             
             token = jwt.encode(
                 payload,
-                SecurityExtended.JWT_SECRET,
+                SecurityExtended._get_jwt_secret(),
                 algorithm=SecurityExtended.JWT_ALGORITHM
             )
             
@@ -57,7 +66,7 @@ class SecurityExtended:
         try:
             payload = jwt.decode(
                 token,
-                SecurityExtended.JWT_SECRET,
+                SecurityExtended._get_jwt_secret(),
                 algorithms=[SecurityExtended.JWT_ALGORITHM]
             )
             

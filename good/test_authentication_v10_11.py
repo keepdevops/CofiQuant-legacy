@@ -4,6 +4,15 @@ TradePulse v10.11 Authentication Test Suite
 Tests authentication and authorization features
 """
 
+
+def _test_pwd():
+    """Ephemeral test password; override with TEST_USER_PASSWORD."""
+    import os, secrets
+    return os.environ.get("TEST_USER_PASSWORD") or ("Test-" + secrets.token_urlsafe(12) + "!")
+
+
+import secrets
+
 import unittest
 import sys
 import os
@@ -25,10 +34,11 @@ class TestAuthenticationV10_11(unittest.TestCase):
     
     def setUp(self):
         """Set up test environment"""
+        self._***REMOVED*** = _test_pwd()
         self.test_users = [
-            {"username": "day_trader", "password": "***REMOVED***", "role": "trader"},
-            {"username": "analyst", "password": "***REMOVED***", "role": "analyst"},
-            {"username": "admin", "password": "***REMOVED***", "role": "admin"}
+            {"username": "day_trader", "password": self._***REMOVED***, "role": "trader"},
+            {"username": "analyst", "password": self._***REMOVED***, "role": "analyst"},
+            {"username": "admin", "password": self._***REMOVED***, "role": "admin"}
         ]
         logger.info("🧪 Setting up authentication test environment")
     
@@ -136,7 +146,7 @@ class TestAuthenticationV10_11(unittest.TestCase):
             security = SecurityUtils()
             
             # Test password hashing
-            password = "***REMOVED***"
+            password = _test_pwd()
             hashed = security.hash_password(password)
             self.assertNotEqual(password, hashed)
             self.assertIsInstance(hashed, str)
@@ -167,17 +177,18 @@ class TestAuthenticationV10_11(unittest.TestCase):
     
     def test_auth_service(self):
         """Test Authentication Service"""
+        _***REMOVED*** = _test_pwd()
         try:
             from auth.auth_service import AuthService
             
             auth_service = AuthService()
             
             # Test user registration
-            result = auth_service.register_user("new_user", "***REMOVED***", "trader")
+            result = auth_service.register_user("new_user", _***REMOVED***, "trader")
             self.assertTrue(result)
             
             # Test user login
-            login_result = auth_service.login("new_user", "***REMOVED***")
+            login_result = auth_service.login("new_user", _***REMOVED***)
             self.assertIsNotNone(login_result)
             self.assertIn("session_id", login_result)
             self.assertIn("user_id", login_result)
@@ -207,9 +218,9 @@ class TestAuthenticationV10_11(unittest.TestCase):
             user_manager = UserManager()
             
             # Create test users with different roles
-            trader_user = user_manager.create_user("trader_test", "password", "trader")
-            analyst_user = user_manager.create_user("analyst_test", "password", "analyst")
-            admin_user = user_manager.create_user("admin_test", "password", "admin")
+            trader_user = user_manager.create_user("trader_test", _test_pwd(), "trader")
+            analyst_user = user_manager.create_user("analyst_test", _test_pwd(), "analyst")
+            admin_user = user_manager.create_user("admin_test", _test_pwd(), "admin")
             
             # Test trader permissions
             trader_permissions = rbac.get_user_permissions(trader_user.id)

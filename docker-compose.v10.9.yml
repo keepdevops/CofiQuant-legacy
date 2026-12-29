@@ -35,7 +35,7 @@ services:
     environment:
       - POSTGRES_DB=tradepulse_v10.9
       - POSTGRES_USER=tradepulse
-      - POSTGRES_PASSWORD=***REMOVED***
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - DUCKDB_PORT=8000
       - TRADEPULSE_VERSION=v10.9
     volumes:
@@ -285,7 +285,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=***REMOVED***
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
     volumes:
       - grafana_data:/var/lib/grafana
     networks:

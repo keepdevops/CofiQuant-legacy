@@ -29,7 +29,7 @@ services:
     environment:
       - POSTGRES_DB=tradepulse_dev
       - POSTGRES_USER=tradepulse
-      - POSTGRES_PASSWORD=***REMOVED***
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - DUCKDB_PORT=8000
     volumes:
       - ./data:/app/data

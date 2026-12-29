@@ -4,8 +4,18 @@ TradePulse Authentication - UserManager Test Module
 Tests UserManager functionality
 """
 
+import os
+import secrets
+
+def _test_pwd():
+    """Ephemeral test password; override with TEST_USER_PASSWORD."""
+    import os, secrets
+    return os.environ.get("TEST_USER_PASSWORD") or ("Test-" + secrets.token_urlsafe(12) + "!")
+
+
 def run_tests():
     """Test UserManager functionality"""
+    _***REMOVED*** = _test_pwd()
     print("👤 Testing UserManager...")
     
     try:
@@ -19,7 +29,7 @@ def run_tests():
         test_user = user_manager.create_user(
             username="testuser",
             email="test@example.com",
-            password="***REMOVED***",
+            password=_***REMOVED***,
             role="user",
             profile_data={"first_name": "Test", "last_name": "User"}
         )

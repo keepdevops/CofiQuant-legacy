@@ -48,7 +48,7 @@ services:
   #   environment:
   #     POSTGRES_DB: tradepulse
   #     POSTGRES_USER: tradepulse
-  #     POSTGRES_PASSWORD: ***REMOVED***
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
   #   ports:
   #     - "5432:5432"
   #   volumes:

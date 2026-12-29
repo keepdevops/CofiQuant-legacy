@@ -4,8 +4,18 @@ TradePulse Authentication - Admin Test Module
 Tests admin-specific functionality
 """
 
+import os
+import secrets
+
+def _test_pwd():
+    """Ephemeral test password; override with TEST_USER_PASSWORD."""
+    import os, secrets
+    return os.environ.get("TEST_USER_PASSWORD") or ("Test-" + secrets.token_urlsafe(12) + "!")
+
+
 def run_tests():
     """Test admin-specific functionality"""
+    _***REMOVED*** = _test_pwd()
     print("👑 Testing Admin Functionality...")
     
     try:
@@ -18,7 +28,7 @@ def run_tests():
         # Authenticate as admin
         auth_success, auth_message, admin_info = auth_service.authenticate_user(
             username="admin",
-            password="***REMOVED***",
+            password=_***REMOVED***,
             ip_address="127.0.0.1",
             user_agent="Admin Browser"
         )

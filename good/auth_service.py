@@ -5,6 +5,7 @@ Main authentication service that coordinates all authentication operations
 """
 
 import logging
+import os
 from typing import Dict, Optional, Tuple, List
 from .user_manager import UserManager, User
 from .rbac import RoleBasedAccessControl, Permission, Role
@@ -40,15 +41,29 @@ class AuthService:
         self._ensure_admin_user_exists()
     
     def _ensure_admin_user_exists(self):
-        """Ensure at least one admin user exists in the system"""
+        """Ensure at least one admin user exists in the system.
+
+        Requires ADMIN_PASSWORD (and optionally ADMIN_USERNAME / ADMIN_EMAIL).
+        Skips creation if ADMIN_PASSWORD is not set.
+        """
         try:
             admin_users = self.user_manager.list_users(role_filter="admin")
             if not admin_users:
-                # Create default admin user
+                admin_password = os.getenv("ADMIN_PASSWORD")
+                if not admin_password:
+                    logger.warning(
+                        "No admin users found and ADMIN_PASSWORD is not set; "
+                        "skipping default admin creation"
+                    )
+                    return
+
+                admin_username = os.getenv("ADMIN_USERNAME", "admin")
+                admin_email = os.getenv("ADMIN_EMAIL", "admin@example.com")
+
                 admin_user = self.user_manager.create_user(
-                    username="admin",
-                    email="***REMOVED***",
-                    password="***REMOVED***",
+                    username=admin_username,
+                    email=admin_email,
+                    password=admin_password,
                     role="admin",
                     profile_data={
                         "first_name": "System",
@@ -56,16 +71,17 @@ class AuthService:
                         "created_by": "system"
                     }
                 )
-                
+
                 if admin_user:
                     self.rbac.assign_role_to_user(admin_user.id, "admin")
-                    logger.info("Default admin user created: admin/***REMOVED***")
+                    logger.info("Default admin user created: %s", admin_username)
                 else:
                     logger.error("Failed to create default admin user")
-                    
+
         except Exception as e:
             logger.error(f"Failed to ensure admin user exists: {e}")
-    
+
+
     def register_user(self, username: str, email: str, password: str, 
                      profile_data: Dict = None) -> Tuple[bool, str]:
         """Register a new user account"""

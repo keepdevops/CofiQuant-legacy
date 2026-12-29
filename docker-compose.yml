@@ -174,7 +174,7 @@ services:
     environment:
       POSTGRES_DB: tradepulse
       POSTGRES_USER: tradepulse_user
-      POSTGRES_PASSWORD: ***REMOVED***
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:

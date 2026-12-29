@@ -25,7 +25,19 @@ class SecurityCore:
     # Configuration
     SALT_LENGTH = 32
     HASH_ITERATIONS = 100000
-    ENCRYPTION_KEY = os.getenv('ENCRYPTION_KEY', Fernet.generate_key())
+    _ENCRYPTION_KEY = None  # lazy; see get_encryption_key()
+
+    @classmethod
+    def get_encryption_key(cls) -> bytes:
+        """Return ENCRYPTION_KEY from the environment, or generate an ephemeral key."""
+        if cls._ENCRYPTION_KEY is None:
+            env_key = os.getenv('ENCRYPTION_KEY')
+            if env_key:
+                cls._ENCRYPTION_KEY = env_key.encode() if isinstance(env_key, str) else env_key
+            else:
+                logger.warning("ENCRYPTION_KEY not set; generating ephemeral key for this process")
+                cls._ENCRYPTION_KEY = Fernet.generate_key()
+        return cls._ENCRYPTION_KEY
     
     @staticmethod
     def generate_salt(length: int = None) -> str:
@@ -76,7 +88,7 @@ class SecurityCore:
     def encrypt_data(data: str) -> str:
         """Encrypt sensitive data"""
         try:
-            fernet = Fernet(SecurityCore.ENCRYPTION_KEY)
+            fernet = Fernet(SecurityCore.get_encryption_key())
             encrypted_data = fernet.encrypt(data.encode())
             return base64.urlsafe_b64encode(encrypted_data).decode()
             
@@ -88,7 +100,7 @@ class SecurityCore:
     def decrypt_data(encrypted_data: str) -> str:
         """Decrypt sensitive data"""
         try:
-            fernet = Fernet(SecurityCore.ENCRYPTION_KEY)
+            fernet = Fernet(SecurityCore.get_encryption_key())
             decoded_data = base64.urlsafe_b64decode(encrypted_data.encode())
             decrypted_data = fernet.decrypt(decoded_data)
             return decrypted_data.decode()
