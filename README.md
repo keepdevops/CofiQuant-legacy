@@ -1,59 +1,64 @@
-# TradePulse
+# CofiQuant-legacy
 
-A comprehensive desktop application for stock market analysis, trading, and portfolio management designed for day traders and financial analysts.
+**Legacy codebase** for **CofiQuant** (formerly **TradePulse**). CofiQuant itself is private and is not linked from this repository.
 
-## Features
+Owner: **Bret Kuhne, Coficube LLC**.
 
-- **Data Grid**: Historical data from Redline utility and live feed data
-- **Models Grid**: ML models (ADM, CIPO, BICIPO) with performance metrics
-- **AI Module**: AI-driven trading strategies and risk management
-- **Message Bus**: ZeroMQ-based inter-module communication
-- **Multi-asset Support**: Stocks, currencies, cryptocurrencies, and commodities
+This repo is a Panel-based trading / market-analysis UI with optional FastAPI integration, auth helpers, DuckDB/SQLite data paths, and ZeroMQ message-bus utilities. Internally, many modules and docs still use the TradePulse name and `tradepulse` conda environment.
 
-## Architecture
+## What this project does
 
-- Modular, multi-process architecture
-- Each module operates as standalone application
-- Centralized Message Bus for communication
-- Grid-based UI with interactive visualizations
-- M3 Silicon (ARM64) optimized
+Verified against the current tree:
 
-## Quick Start
+- **Modular Panel UI** — tabbed panels for Data, Models, Portfolio, AI, Charts, Alerts, and System (`modular_panels/`, `modular_panel_ui_main_refactored.py`)
+- **Data handling** — file browsing/upload, DuckDB/SQLite paths via `config.json`, and data managers under `ui_components/`
+- **ML / AI UI** — model panels and AI strategy UI including ADM, CIPO, and BICIPO options (`modular_panels/models*`, `modular_panels/ai/`)
+- **Auth** — JWT / encryption / RBAC helpers under `auth/` (secrets from environment variables)
+- **API** — FastAPI app and endpoint modules under `api/`
+- **Message bus** — ZeroMQ server/client (`message_bus_server.py`, `utils/message_bus_client.py`)
+- **Docker** — multiple `docker-compose*.yml` / `Dockerfile*` variants for stacks and services
+
+There is **no** root `main.py`, and the old `data_grid/`, `models_grid/`, and `ai_module/` packages are **not** present as Python modules in this tree (Docker service names may still reference them as stubs).
+
+## Quick start
 
 ### Prerequisites
 
-- Python 3.12+
-- Conda or Mamba
-- PostgreSQL (optional, for remote storage)
+- Python **3.10** (as pinned in `environment.yml`; other 3.x versions may work with pip)
+- Conda or Mamba (recommended)
+- Optional: Docker / Docker Compose for containerized stacks
 
 ### Installation
 
-1. Clone the repository:
+1. Clone the repository and stay at the **repository root** (do **not** `cd TradePulse` — that subdirectory only contains a placeholder README):
+
 ```bash
-git clone <repository-url>
-cd TradePulse
+git clone https://github.com/keepdevops/CofiQuant-legacy.git
+cd CofiQuant-legacy
 ```
 
-2. Create conda environment:
+2. Create the conda environment from `environment.yml` (env name: `tradepulse`):
+
 ```bash
 mamba env create -f environment.yml
 conda activate tradepulse
 ```
 
-3. Install dependencies:
+3. Optionally install or refresh pip requirements:
+
 ```bash
 pip install -r requirements.txt
 ```
 
-4. Configure the application:
+4. Configure secrets (never commit `.env`):
 
 ```bash
 cp .env.example .env
-# Edit .env with real secrets (never commit .env)
+# Edit .env with real secret values
 # Optionally edit config.json for non-secret settings
 ```
 
-Required environment variables (see `.env.example`):
+Required environment variables (names only; see `.env.example` for related optional vars):
 
 | Variable | Purpose |
 |----------|---------|
@@ -61,201 +66,91 @@ Required environment variables (see `.env.example`):
 | `GF_SECURITY_ADMIN_PASSWORD` | Grafana admin password (modular / v10.9 stacks) |
 | `JWT_SECRET` | Signing key for JWT auth tokens |
 | `ENCRYPTION_KEY` | Fernet key for encrypting sensitive fields |
-| `ADMIN_PASSWORD` | Password for bootstrap admin user (optional; skips creation if unset) |
-| `ADMIN_USERNAME` / `ADMIN_EMAIL` | Bootstrap admin identity (defaults: `admin` / `admin@example.com`) |
-| `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` | Broker API credentials when not using demo mode |
+| `ADMIN_PASSWORD` | Password for bootstrap admin user |
 
-5. Run the application:
+## Launchers
+
+There is no root `main.py`. Use one of these entry points from the repository root (after activating `tradepulse` and installing dependencies such as `panel`, `pandas`, `duckdb`, and `yfinance`).
+
+| Script | Role | Verified status |
+|--------|------|-----------------|
+| `run_tradepulse_app.py` | Modular Panel UI on port **5006** via `create_refactored_modular_ui()` | **Works** when deps are installed — builds Data/Models/Portfolio/AI/Charts/Alerts/System panels |
+| `launch_modular_ui.py` | Same modular UI (dependency checks, then `create_refactored_modular_ui()`) | **Works** (same stack as above) |
+| `simple_launcher.py` | Lightweight placeholder tab UI on port **5006** | **Works** — creates a simple Tabs layout |
+| `launch_unified_server.py` | FastAPI + Panel unified server on port **8000** (`uvicorn`) | **Partially works** — FastAPI app imports and exposes `/`, `/health`, `/api/health`, `/panel`, `/status`; full API router include currently hits a missing `api.endpoints.file_upload_endpoints` circular/import issue |
+| `launch_integrated_ui.py` | Integrated Panel UI (`integrated_panels.integrated_panel_ui`) | **Does not start** — imports `integrated_panels.system_monitoring.health_monitor`, which is missing from the tree |
+
+Related helpers (not the primary launchers above): `launch_fastapi_server.py` (API-only via `api.fastapi_server`), `launch_demo_ui.py`, `launch_panel_ui.py`, `launch_file_browser.py`, `message_bus_server.py`.
+
+Example:
+
 ```bash
-python main.py
+python run_tradepulse_app.py
+# or
+python launch_modular_ui.py
+# or
+python simple_launcher.py
+# or
+python launch_unified_server.py
 ```
 
-## Module Structure
+## Repository layout
+
+Top-level application directories that exist today:
 
 ```
-TradePulse/
-├── main.py                 # Main application entry point
-├── module_manager.py       # Module management and orchestration
-├── config.json            # Configuration file
-├── data_grid/            # Data collection and visualization
-├── models_grid/          # ML models and predictions
-├── ai_module/            # AI trading strategies
-├── utils/                # Shared utilities
-├── tests/                # Test suite
-└── docker-compose.yml    # Docker orchestration
+.
+├── api/                 # FastAPI server, client helpers, endpoints
+├── auth/                # Auth, sessions, RBAC, security utilities
+├── data/                # Local DuckDB / SQLite data files
+├── demo_panels/         # Demo / showcase Panel UI pieces
+├── good/                # Collection of smaller “under 200 lines” file copies
+├── integrated_panels/   # Integrated UI orchestration (partially incomplete)
+├── modular_panels/      # Modular Data/Models/Portfolio/AI/Charts/Alerts/System panels
+├── ui_components/       # Shared Panel components and data managers
+├── ui_panels/           # Alternate / legacy panel UI building blocks
+├── utils/               # Message bus client and shared helpers
+├── TradePulse/          # Placeholder only (README stub — not the app root)
+├── environment.yml      # Conda env `tradepulse` (Python 3.10)
+├── config.json          # Non-secret configuration
+├── .env.example         # Secret variable template
+└── docker-compose*.yml  # Container orchestration variants
 ```
 
-## Running Modules
-
-### 🚀 **Full Application (Recommended)**
-```bash
-python main.py
-```
-This launches the complete TradePulse system with all modules running.
-
-### 📊 **Individual Modules**
-
-#### **Data Grid** (Data Fetching & Visualization)
-```bash
-python -m data_grid
-```
-**What it does:**
-- Fetches historical and live market data
-- Creates interactive charts (candlestick, line, volume)
-- Exports data to various formats (CSV, Excel, JSON)
-- Manages data sources and caching
-
-#### **Models Grid** (Machine Learning Models)
-```bash
-python -m models_grid
-```
-**What it does:**
-- Trains and evaluates ML models (ADM, CIPO, BICIPO)
-- Generates predictions and performance metrics
-- Manages model selection and feature importance
-- Provides model comparison and analysis
-
-#### **AI Module** (Trading Strategies)
-```bash
-python -m ai_module
-```
-**What it does:**
-- Generates AI-driven trading strategies
-- Manages risk assessment and position sizing
-- Optimizes portfolio allocation
-- Analyzes market conditions and confidence scores
-
-### 🧪 **Testing**
-
-#### **Run All Tests**
-```bash
-python -m pytest tests/
-```
-
-#### **Run Specific Test Files**
-```bash
-python -m pytest tests/test_integration.py
-python -m pytest tests/test_components.py
-python -m pytest tests/test_utilities.py
-```
-
-#### **Run Tests with Coverage**
-```bash
-python -m pytest tests/ --cov=. --cov-report=html
-```
-
-### 🐳 **Docker (Alternative)**
-
-#### **Start All Services**
-```bash
-docker-compose up
-```
-
-#### **Start Specific Services**
-```bash
-docker-compose up data_grid models_grid ai_module
-```
-
-#### **Run in Background**
-```bash
-docker-compose up -d
-```
-
-#### **View Logs**
-```bash
-docker-compose logs -f
-```
+Archival / non-primary trees also present: `old/`, `old_tests/`, `quarantine_large_files/`.
 
 ## Configuration
 
-Edit `config.json` to configure:
-- Database connections (SQLite, PostgreSQL, DuckDB)
-- API keys and data sources
-- ML model parameters
-- Trading parameters
-- Visualization preferences
-- Alert thresholds
+- **`config.json`** — database paths (DuckDB/SQLite/PostgreSQL host settings), broker/demo mode, model list, visualization, alerts, portfolio, AI strategies, message bus host/port, logging
+- **`.env` / `.env.example`** — passwords and cryptographic secrets (see table above)
+- Do not put secrets in `config.json` or commit `.env`
 
-## Module Communication
+## Docker
 
-All modules communicate through the Message Bus:
-- **Publish/Subscribe** pattern using ZeroMQ
-- **Heartbeat monitoring** for health checks
-- **Automatic reconnection** on failures
-- **Message queuing** for reliability
+Multiple Compose files exist (`docker-compose.yml`, `docker-compose.modular.yml`, `docker-compose.v10.9.yml`, `docker-compose.fastapi.yml`, and others). Service names may still mention `data_grid` / `models_grid` / etc.; corresponding Dockerfiles in this tree are largely stub services, and those packages are not present as importable Python modules.
 
-## Development
-
-### **Code Structure**
-- Maximum 200 lines per file (enforced)
-- Shared utilities in `utils/` directory
-- Consolidated performance metrics
-- No duplicate code across modules
-
-### **Adding New Modules**
-1. Create module directory with `__init__.py`
-2. Implement `__main__.py` entry point
-3. Add to `module_manager.py`
-4. Update `config.json` if needed
-
-### **Running in Development Mode**
 ```bash
-# Set environment variable for development
-export TRADEPULSE_DEV=1
-
-# Run with debug logging
-python -m data_grid --debug
+docker compose up
+# or a specific variant, e.g.
+docker compose -f docker-compose.fastapi.yml up
 ```
 
-## Troubleshooting
+Ensure required Compose secrets are set in `.env` first.
 
-### **Common Issues**
+## Message bus
 
-1. **Module Connection Failed**
-   - Check Message Bus is running
-   - Verify network ports (default: 5555-5560)
-   - Check firewall settings
+Optional ZeroMQ bus:
 
-2. **Database Connection Error**
-   - Verify database credentials in `config.json`
-   - Check database service is running
-   - Test connection manually
-
-3. **ML Model Training Fails**
-   - Check available memory
-   - Verify data quality and format
-   - Check model parameters in config
-
-### **Logs and Debugging**
 ```bash
-# View application logs
-tail -f logs/tradepulse.log
-
-# Run with verbose output
-python main.py --verbose
-
-# Check module health
-python module_manager.py --health-check
+python message_bus_server.py
 ```
 
-## Performance
+Default port is configured in `config.json` under `message_bus` (typically `5555`). Client helpers live in `utils/`.
 
-### **System Requirements**
-- **Minimum**: 8GB RAM, 4 CPU cores
-- **Recommended**: 16GB RAM, 8 CPU cores
-- **Storage**: 10GB+ for data and models
-- **Network**: Stable internet for live data
+## Tests
 
-### **Optimization Tips**
-- Use SSD storage for database
-- Enable data caching in config
-- Adjust ML model complexity
-- Monitor memory usage
+There is no top-level `tests/` package. Some scripts live at the repo root (`test_*.py`) and under `old_tests/`.
 
 ## License
 
-[License information]
-
-## Support
-
-For issues and questions, please refer to the documentation or create an issue in the repository.
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Bret Kuhne, Coficube LLC.
